@@ -76,3 +76,9 @@ old.mermaid
 
 # helper
 helper/
+
+# run outputs
+seed*/
+smoke/
+leaky_control/
+figures/
