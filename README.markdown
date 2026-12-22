@@ -1,6 +1,6 @@
 # BERT Depression Classification
 
-This repository contains the implementation of a BERT-based model for detecting depression severity levels from text data, specifically Reddit posts. The project is designed for research purposes, as described in our paper submitted to AIHW 2025 IEEE (Hyderabad). The model leverages BERT (Bidirectional Encoder Representations from Transformers) with a custom focal loss function to handle class imbalance, text augmentation for minority classes, and SHAP (SHapley Additive exPlanations) for model interpretability.
+This repository contains the implementation of a BERT-based model for detecting depression severity levels from text data, specifically Reddit posts. It is the code for our paper at AIHW 2025 (IEEE, Hyderabad). The model leverages BERT (Bidirectional Encoder Representations from Transformers) with a custom focal loss function to handle class imbalance, text augmentation for minority classes, and SHAP (SHapley Additive exPlanations) for model interpretability.
 
 ## Table of Contents
 - [Project Overview](#project-overview)
@@ -11,12 +11,10 @@ This repository contains the implementation of a BERT-based model for detecting 
 - [Usage](#usage)
 - [Directory Structure](#directory-structure)
 - [Results](#results)
-- [License](#license)
-- [Citation](#citation)
 - [Contact](#contact)
 
 ## Project Overview
-This project implements a BERT-based classifier to predict depression severity levels (e.g., none, mild, moderate, severe) from Reddit posts. The pipeline includes:
+This project implements a BERT-based classifier to predict four depression severity levels (minimum, mild, moderate, severe) from Reddit posts. The pipeline includes:
 - **Data Preprocessing**: Cleaning text by removing URLs, mentions, hashtags, and converting emojis to text.
 - **Text Augmentation**: Using `nlpaug` to augment minority classes to address class imbalance.
 - **Model Training**: Fine-tuning a BERT model (`bert-base-uncased`) with a custom focal loss to handle imbalanced classes.
@@ -27,10 +25,16 @@ This project implements a BERT-based classifier to predict depression severity l
 The code is implemented in Python using PyTorch, Hugging Face Transformers, and SHAP for interpretability.
 
 ## Dataset
-The dataset used is `Reddit_depression_dataset.csv`, assumed to be collected with user consent under Reddit's terms of service or a research-approved process. It contains text posts and corresponding depression severity labels. Due to privacy and ethical considerations, the dataset is not included in this repository. Users must provide their own dataset in the format:
-- Columns: `text` (Reddit post content), `label` (depression severity: none, mild, moderate, severe).
+The script reads `data/Reddit_depression_dataset.csv`: 3,553 Reddit posts, each labelled with a depression severity level.
 
-Place the dataset in the `data/` directory before running the code.
+| Label | Posts |
+|---|---|
+| minimum | 2,587 |
+| moderate | 394 |
+| mild | 290 |
+| severe | 282 |
+
+Columns: `text` (post content) and `label` (`minimum`, `mild`, `moderate` or `severe`). The classes are heavily imbalanced, which is why the pipeline uses augmentation, class weights and focal loss.
 
 ## Features
 - **Text Cleaning**: Removes URLs, mentions, hashtags, and converts emojis to text representations.
@@ -67,7 +71,7 @@ Optional (for GPU acceleration):
 ## Installation
 1. Clone this repository:
    ```bash
-   https://github.com/TechieTripathi/bert-depression-classification.git
+   git clone https://github.com/TechieTripathi/bert-depression-classification.git
    cd bert-depression-classification
    ```
 2. Create a virtual environment (recommended):
@@ -86,20 +90,13 @@ Optional (for GPU acceleration):
    nltk.download('omw-1.4')
    nltk.download('averaged_perceptron_tagger_eng')
    ```
-5. Place your dataset (`Reddit_depression_dataset.csv`) in the `data/` directory.
-
-To generate a `requirements.txt` file, run:
-```bash
-pip freeze > requirements.txt
-```
 
 ## Usage
-1. Ensure the dataset is in the `data/` directory.
-2. Run the main script:
+1. Run the main script:
    ```bash
    python bert_depression_classification.py
    ```
-3. The script will:
+2. The script will:
    - Preprocess and augment the data.
    - Train the BERT model and save it to `bert_model/`.
    - Generate predictions and save them to `.npy` files.
@@ -130,6 +127,7 @@ print(probs, preds)
 ```
 
 ## Directory Structure
+Only the script, `requirements.txt` and `data/` are in the repository; everything else below is written by the script when it runs.
 ```
 bert-depression-classification/
 ├── bert_confusion_matrix.png      # Confusion matrix plot
@@ -139,10 +137,9 @@ bert-depression-classification/
 ├── bert_preds_train.npy           # Training set predictions
 ├── bert_probs_test.npy            # Test set probabilities
 ├── bert_probs_train.npy           # Training set probabilities
-├── data/                          # Dataset directory (user-provided)
+├── data/                          # Dataset
 │   └── Reddit_depression_dataset.csv
 ├── depression_detection.log       # Log file with metrics and alerts
-├── helper/                        # Supporting documentation and diagrams
 ├── label_encoder.pkl              # Label encoder for depression severity
 ├── results/                       # Training checkpoints
 ├── shap_bert_plot_*.html          # SHAP visualization HTML files
@@ -151,20 +148,11 @@ bert-depression-classification/
 ├── shap_token_summary.png         # SHAP summary for important tokens
 ├── test_data.csv                  # Test dataset split
 ├── train_data.csv                 # Training dataset split
-└── README.md                      # This file
+└── README.markdown                # This file
 ```
 
 ## Results
-The model achieves the following performance (example metrics, replace with your actual results):
-- **Accuracy**: ~0.85
-- **Precision (weighted)**: ~0.84
-- **Recall (weighted)**: ~0.85
-- **F1-score (weighted)**: ~0.84
-- **F1-score (macro)**: ~0.80
-- **AUC-ROC (ovr)**: ~0.90
-- **Precision-Recall AUC (class 'minimum')**: ~0.88
-
-Check `depression_detection.log` for detailed metrics and `bert_confusion_matrix.png` for the confusion matrix. SHAP visualizations provide insights into token-level contributions to predictions.
+The results are reported in our AIHW 2025 paper. Running the script writes every metric (accuracy, weighted and macro precision/recall/F1, one-vs-rest AUC-ROC, per-class PR-AUC) to `depression_detection.log` and saves the confusion matrix to `bert_confusion_matrix.png`. The SHAP visualizations show which tokens drive each prediction.
 
 <!-- ## License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details. -->
